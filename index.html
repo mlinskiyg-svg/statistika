@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тренажёр по метеорологическим базам данных</title><style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e8f0;--blue:#315ee8;--good:#16834a;--bad:#c33d4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif}header{background:#1d3977;color:white;padding:28px 18px}.wrap{max-width:900px;margin:auto;padding:0 16px}h1{font-size:clamp(24px,4vw,36px);margin:0}header p{margin:5px 0 0;color:#dce6ff}.panel,.question{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}button,select{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:#eaf0ff;color:#2346b7}button:disabled{opacity:.4}.mode,.topic{background:white;color:var(--ink);border:1px solid var(--line);text-align:left}.mode.active{border:2px solid var(--blue);background:#edf2ff}select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px}.small{font-size:13px;color:var(--muted)}.muted{color:var(--muted)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.progress{height:8px;background:#edf0f5;border-radius:8px;overflow:hidden}.progress div{height:100%;background:var(--blue)}.option{display:flex;gap:10px;padding:11px;border:1px solid var(--line);border-radius:9px;margin:8px 0;cursor:pointer}.option.selected{background:#edf2ff;border-color:#9bb0ff}.option input{margin-top:5px}.feedback{background:#f3f5f8;border-radius:9px;padding:11px;margin-top:10px;font-size:14px}.good{color:var(--good);font-weight:bold}.bad{color:var(--bad);font-weight:bold}.hidden{display:none!important}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}.stat{background:#f5f7fb;padding:12px;border-radius:10px}.stat b{display:block;font-size:23px}.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}@media(max-width:550px){.panel,.question{padding:14px}}
 </style></head><body><header><div class="wrap"><h1>Тренажёр по метеорологическим базам данных</h1><p>8 тематических блоков · тренировка · экзамен · статистика · повторение ошибок</p></div></header><main class="wrap">
-<section id="home"><div class="panel"><h2>Выбери режим</h2><div class="grid"><button class="mode active" data-mode="topic">По одной теме</button><button class="mode" data-mode="exam">Экзамен по всем темам</button><button class="mode" data-mode="errors">Работа над ошибками</button></div><div id="pick" style="margin-top:14px"><label class="small">Тема</label><select id="topic"></select></div><div class="actions"><button id="start">Начать</button><button class="secondary" id="statsBtn">Моя статистика</button></div><p class="small">Вопросы и варианты ответов перемешиваются. В одной попытке повторов нет.</p></div><div class="panel"><h2>Темы курса</h2><div id="topics" class="grid"></div></div></section>
+<section id="home"><div class="panel"><h2>Выбери режим</h2><div class="grid"><button class="mode active" data-mode="topic">Тест по одной теме</button><button class="mode" data-mode="learning">Обучение по теме</button><button class="mode" data-mode="exam">Экзамен по всем темам</button><button class="mode" data-mode="errors">Работа над ошибками</button></div><div id="pick" style="margin-top:14px"><label class="small">Тема</label><select id="topic"></select></div><div class="actions"><button id="start">Начать</button><button class="secondary" id="statsBtn">Моя статистика</button></div><p class="small">Вопросы и варианты ответов перемешиваются. В режиме «Обучение» правильный ответ и пояснение появляются сразу после выбора.</p></div><div class="panel"><h2>Темы курса</h2><div id="topics" class="grid"></div></div></section>
 <section id="quiz" class="hidden"><div class="panel"><div class="row"><span id="quizTitle"></span><span id="counter"></span></div><div class="progress"><div id="bar"></div></div><p class="small" id="topicName"></p></div><div id="questionHost"></div><div class="actions"><button class="secondary" id="prev">Назад</button><button id="next">Ответить и продолжить</button><button class="secondary" id="finish">Завершить</button></div></section>
 <section id="result" class="hidden"><div class="panel"><h2>Результат попытки</h2><div class="statgrid" id="resultStats"></div><div id="byTopic"></div><div class="actions"><button id="retry">Повторить ошибки</button><button class="secondary" id="homeBtn">На главную</button></div></div><div class="panel"><h2>Разбор ответов</h2><div id="review"></div></div></section>
 <section id="stats" class="hidden"><div class="panel"><h2>Моя статистика</h2><div class="statgrid" id="overall"></div><div id="topicStats"></div><div class="actions"><button class="secondary" id="back">На главную</button><button class="secondary" id="reset">Сбросить статистику</button></div></div></section></main><footer>Учебный тренажёр. Дополнительные теоретические пояснения отмечены в разборе ответов.</footer>
@@ -123,7 +123,7 @@ function init(){
 }
 function build(){
  let a=[];
- if(mode==="topic"){let ti=+$("topic").value;T[ti][2].forEach((q,qi)=>a.push({ti,qi,q}))}
+ if(mode==="topic"||mode==="learning"){let ti=+$("topic").value;T[ti][2].forEach((q,qi)=>a.push({ti,qi,q}));a=shuffle(a)}
  else if(mode==="exam"){T.forEach((t,ti)=>t[2].forEach((q,qi)=>a.push({ti,qi,q})));a=shuffle(a)}
  else {let ids=[...new Set(stats.wrong.map(w=>w.ti+"-"+w.qi))];a=ids.map(s=>{let [ti,qi]=s.split("-").map(Number);return {ti,qi,q:T[ti][2][qi]}});a=shuffle(a)}
  return a;
@@ -131,15 +131,24 @@ function build(){
 function start(){
  attempt=build();if(!attempt.length){alert(mode==="errors"?"Ошибок для повторения пока нет.":"Вопросы не найдены.");return}
  idx=0;answers={};$("home").classList.add("hidden");$("stats").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");
- $("quizTitle").textContent=mode==="exam"?"Экзамен":mode==="errors"?"Работа над ошибками":T[attempt[0].ti][0];render();
+ $("quizTitle").textContent=mode==="exam"?"Экзамен":mode==="errors"?"Работа над ошибками":mode==="learning"?"Обучение · "+T[attempt[0].ti][0]:T[attempt[0].ti][0];render();
 }
 function render(){
- let it=attempt[idx],q=it.q;if(!it.opts)it.opts=shuffle(q[1].map((v,i)=>({v,ok:i===q[2]})));
- $("counter").textContent=`Вопрос ${idx+1} / ${attempt.length}`;$("bar").style.width=((idx+1)/attempt.length*100)+"%";$("topicName").textContent=T[it.ti][0]+" · "+T[it.ti][1];
- $("questionHost").innerHTML=`<div class="question"><div class="row"><span class="small">${T[it.ti][1]}</span><span class="small">Вопрос ${it.qi+1} в теме</span></div><p style="font-size:18px;font-weight:750">${q[0]}</p><div id="opts"></div></div>`;
- $("opts").innerHTML=it.opts.map((o,i)=>`<label class="option ${answers[idx]===i?"selected":""}"><input type="radio" name="ans" value="${i}" ${answers[idx]===i?"checked":""}><span>${String.fromCharCode(65+i)}. ${o.v}</span></label>`).join("");
- document.querySelectorAll('input[name="ans"]').forEach(x=>x.onchange=()=>{answers[idx]=+x.value;document.querySelectorAll(".option").forEach((el,i)=>el.classList.toggle("selected",i===answers[idx]))});
- $("prev").disabled=idx===0;$("next").textContent=idx===attempt.length-1?"Завершить и проверить":"Ответить и продолжить";
+  let it=attempt[idx],q=it.q;if(!it.opts)it.opts=shuffle(q[1].map((v,i)=>({v,ok:i===q[2]})));
+  const learning=mode==="learning",answered=answers[idx]!==undefined;
+  $("counter").textContent=`Вопрос ${idx+1} / ${attempt.length}`;$("bar").style.width=((idx+1)/attempt.length*100)+"%";$("topicName").textContent=T[it.ti][0]+" · "+T[it.ti][1];
+  $("questionHost").innerHTML=`<div class="question"><div class="row"><span class="small">${T[it.ti][1]}</span><span class="small">Вопрос ${it.qi+1} в теме</span></div><p style="font-size:18px;font-weight:750">${q[0]}</p><div id="opts"></div><div id="instantFeedback"></div></div>`;
+  $("opts").innerHTML=it.opts.map((o,i)=>`<label class="option ${answers[idx]===i?"selected":""}"><input type="radio" name="ans" value="${i}" ${answers[idx]===i?"checked":""} ${learning&&answered?"disabled":""}><span>${String.fromCharCode(65+i)}. ${o.v}</span></label>`).join("");
+  document.querySelectorAll('input[name="ans"]').forEach(x=>x.onchange=()=>{
+    answers[idx]=+x.value;
+    document.querySelectorAll(".option").forEach((el,i)=>el.classList.toggle("selected",i===answers[idx]));
+    if(learning){render();return}
+  });
+  if(learning&&answered){
+    const ok=it.opts[answers[idx]].ok,correctOpt=it.opts.findIndex(o=>o.ok);
+    $("instantFeedback").innerHTML=`<div class="feedback"><div class="${ok?"good":"bad"}">${ok?"Верно!":"Не совсем. Правильный ответ:"}</div>${ok?"":`<p><b>${it.opts[correctOpt].v}</b></p>`}<p>${q[3]}</p></div>`;
+  }
+  $("prev").disabled=idx===0;$("next").textContent=idx===attempt.length-1?(learning?"Завершить":"Завершить и проверить"):(learning?"Следующий вопрос":"Ответить и продолжить");
 }
 function next(){if(answers[idx]===undefined&&!confirm("Ответ не выбран. Перейти дальше без ответа?"))return;if(idx<attempt.length-1){idx++;render()}else finish()}
 function finish(){
@@ -159,7 +168,7 @@ function home(){$("quiz").classList.add("hidden");$("result").classList.add("hid
 function showStats(){
  $("home").classList.add("hidden");$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.remove("hidden");
  $("overall").innerHTML=`<div class="stat"><b>${stats.attempts}</b>Попыток</div><div class="stat"><b>${stats.answered}</b>Ответов</div><div class="stat"><b>${stats.correct}</b>Верных</div><div class="stat"><b>${stats.answered?Math.round(stats.correct/stats.answered*100):0}%</b>Точность</div><div class="stat"><b>${new Set(stats.wrong.map(w=>w.ti+"-"+w.qi)).size}</b>На повторение</div>`;
- $("topicStats").innerHTML="<h3>Точность по темам</h3>"+T.map((t,i)=>{let v=stats.byTopic[i]||{c:0,n:0};return `<div class="row"><span>${t[0]}</span><b>${v.n?Math.round(v.c/v.n*100):0}% (${v.c}/${v.n})</b></div>`}).join("")+"<h3>Последние попытки</h3>"+(stats.history.length?stats.history.map(h=>`<div class="row"><span>${h.date} · ${h.mode==="exam"?"Экзамен":h.mode==="errors"?"Ошибки":"Тема"}</span><b>${h.correct}/${h.total}</b></div>`).join(""):"<p class='small'>История пока пуста.</p>");
+ $("topicStats").innerHTML="<h3>Точность по темам</h3>"+T.map((t,i)=>{let v=stats.byTopic[i]||{c:0,n:0};return `<div class="row"><span>${t[0]}</span><b>${v.n?Math.round(v.c/v.n*100):0}% (${v.c}/${v.n})</b></div>`}).join("")+"<h3>Последние попытки</h3>"+(stats.history.length?stats.history.map(h=>`<div class="row"><span>${h.date} · ${h.mode==="exam"?"Экзамен":h.mode==="errors"?"Ошибки":h.mode==="learning"?"Обучение":"Тема"}</span><b>${h.correct}/${h.total}</b></div>`).join(""):"<p class='small'>История пока пуста.</p>");
 }
 init();
 </script></body></html>
