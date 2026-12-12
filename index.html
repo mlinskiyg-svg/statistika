@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тренажёр по метеорологическим базам данных</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Подготовка по фундаментальным разделам естественных наук прим. к АП</title><style>
 :root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e8f0;--blue:#315ee8;--blue-soft:#edf2ff;--blue-text:#2346b7;--good:#16834a;--good-bg:#e8f7ee;--bad:#c33d4b;--bad-bg:#fff0f1;--soft:#f5f7fb;--feedback:#f3f5f8;--header:#1d3977}
 body[data-theme="night"]{color-scheme:dark;--bg:#0b1428;--card:#122342;--ink:#e7efff;--muted:#a8b9d6;--line:#294267;--blue:#477cff;--blue-soft:#1b3765;--blue-text:#c5d8ff;--good:#63d995;--good-bg:#153f3a;--bad:#ff8490;--bad-bg:#482b43;--soft:#172d4e;--feedback:#193252;--header:#102a55}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif;transition:background .18s,color .18s}
@@ -31,8 +31,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 .termpanel{position:fixed;top:0;right:0;height:100%;width:min(400px,100vw);background:var(--card);color:var(--ink);border-left:1px solid var(--line);box-shadow:-8px 0 28px #0005;z-index:50;overflow-y:auto;padding:18px;transform:translateX(105%);transition:transform .2s}.termpanel.open{transform:none}.termpanel .row{align-items:center;font-size:18px}.termpanel .formula{font-size:15px}
 .qbadge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}.qbadge.theory{background:var(--blue-soft);color:var(--blue-text)}.qbadge.practice{background:var(--good-bg);color:var(--good)}
 .lblocks{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lblock{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-size:14px}.lblock.active{border:2px solid var(--blue);background:var(--blue-soft);color:var(--blue-text)}
-</style></head><body><header><div class="wrap header-row"><div class="header-copy"><h1>Тренажёр по метеорологическим базам данных</h1><p>8 тематических блоков · база знаний · тренировка · экзамен · статистика · повторение ошибок</p></div><button id="themeToggle" class="theme-toggle" type="button">☾ Ночная тема</button></div></header><main class="wrap">
-<section id="home"><div class="tabs"><button class="tabbtn active" data-tab="trainer" type="button">Тренажёр</button><button class="tabbtn" data-tab="kb" type="button">База знаний</button></div><div id="tabTrainer"><div class="panel"><h2>Выбери режим</h2><div class="grid"><button class="mode active" data-mode="topic">Тест по одной теме</button><button class="mode" data-mode="learning">Обучение по теме</button><button class="mode" data-mode="exam">Экзамен по всем темам</button><button class="mode" data-mode="errors">Работа над ошибками</button></div><div id="pick" style="margin-top:14px"><label class="small" id="pickLabel">Выбери тему</label><select id="topic"></select><div id="learnBlockWrap" class="hidden" style="margin-top:12px"><label class="small">Блок вопросов в обучении</label><div class="lblocks"><button type="button" class="lblock active" data-lblock="all" id="lbAll">Все (теория + практика)</button><button type="button" class="lblock" data-lblock="theory" id="lbTheory">Теория</button><button type="button" class="lblock" data-lblock="practice" id="lbPractice">Практика</button></div></div></div><div class="actions"><button id="start">Начать</button><button class="secondary" id="statsBtn">Моя статистика</button></div><p class="small">Вопросы и варианты ответов перемешиваются. В режиме «Обучение» правильный ответ и пояснение показываются сразу после выбора.</p></div><div class="panel"><h2>Темы курса</h2><div id="topics" class="grid"></div></div></div><div id="tabKB" class="hidden"></div></section>
+
+.course-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.course-card{min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}.course-card b{font-size:17px}.course-card .small{font-weight:400}.course-card.placeholder{cursor:default;opacity:.72}.course-card.placeholder .qbadge{background:var(--soft);color:var(--muted)}.course-back{padding:10px 14px}
+</style></head><body><header><div class="wrap header-row"><div class="header-copy"><h1>Подготовка по фундаментальным разделам естественных наук прим. к АП</h1><p>Учебные материалы, база знаний и тренировочные задания</p></div><button id="themeToggle" class="theme-toggle" type="button">☾ Ночная тема</button></div></header><main class="wrap">
+<section id="courseHome">
+ <div class="panel"><h2>Выбери раздел</h2><p class="small">Выбери дисциплину для подготовки. Содержимое разделов можно будет дополнять независимо друг от друга.</p>
+ <div class="grid course-grid">
+  <button class="mode course-card" type="button" data-course="stats"><b>Статистика в метеорологии</b><span class="small">Тренажёр, обучение, экзамен и база знаний</span></button>
+  <button class="mode course-card" type="button" data-course="oca"><b>Общая циркуляция в атмосфере</b><span class="small">Раздел для подготовки по ОЦА</span></button>
+  <div class="mode course-card placeholder"><b>Динамическая метеорология</b><span class="qbadge">ЗАГОТОВКА</span><span class="small">Раздел пока не заполнен</span></div>
+  <div class="mode course-card placeholder"><b>Космическая метеорология</b><span class="qbadge">ЗАГОТОВКА</span><span class="small">Раздел пока не заполнен</span></div>
+  <div class="mode course-card placeholder"><b>Синоптика</b><span class="qbadge">ЗАГОТОВКА</span><span class="small">Раздел пока не заполнен</span></div>
+ </div></div>
+</section>
+<section id="ocaPlaceholder" class="hidden"><div class="panel"><button class="secondary backCourses" type="button">← К разделам</button><h2>Общая циркуляция в атмосфере</h2><p>Раздел создан. Сюда будут добавлены тематические блоки, вопросы для обучения и проверки, а также отдельная база знаний.</p><p class="small">Структура раздела подготовлена; содержимое ОЦА будет внесено следующим этапом.</p></div></section>
+<section id="home" class="hidden"><div class="panel course-back"><button class="secondary backCourses" type="button">← К разделам</button></div><div class="tabs"><button class="tabbtn active" data-tab="trainer" type="button">Тренажёр</button><button class="tabbtn" data-tab="kb" type="button">База знаний</button></div><div id="tabTrainer"><div class="panel"><h2>Выбери режим</h2><div class="grid"><button class="mode active" data-mode="topic">Тест по одной теме</button><button class="mode" data-mode="learning">Обучение по теме</button><button class="mode" data-mode="exam">Экзамен по всем темам</button><button class="mode" data-mode="errors">Работа над ошибками</button></div><div id="pick" style="margin-top:14px"><label class="small" id="pickLabel">Выбери тему</label><select id="topic"></select><div id="learnBlockWrap" class="hidden" style="margin-top:12px"><label class="small">Блок вопросов в обучении</label><div class="lblocks"><button type="button" class="lblock active" data-lblock="all" id="lbAll">Все (теория + практика)</button><button type="button" class="lblock" data-lblock="theory" id="lbTheory">Теория</button><button type="button" class="lblock" data-lblock="practice" id="lbPractice">Практика</button></div></div></div><div class="actions"><button id="start">Начать</button><button class="secondary" id="statsBtn">Моя статистика</button></div><p class="small">Вопросы и варианты ответов перемешиваются. В режиме «Обучение» правильный ответ и пояснение показываются сразу после выбора.</p></div><div class="panel"><h2>Темы курса</h2><div id="topics" class="grid"></div></div></div><div id="tabKB" class="hidden"></div></section>
 <section id="quiz" class="hidden"><div class="panel"><div class="row"><span id="quizTitle"></span><span id="counter"></span></div><div class="progress"><div id="bar"></div></div><p class="small" id="topicName"></p></div><div id="questionHost"></div><div class="actions"><button class="secondary" id="prev">Назад</button><button id="next">Ответить и продолжить</button><button class="secondary" id="finish">Завершить</button></div></section>
 <section id="result" class="hidden"><div class="panel"><h2>Результат попытки</h2><div class="statgrid" id="resultStats"></div><div id="byTopic"></div><div class="actions"><button id="retry">Повторить ошибки</button><button class="secondary" id="homeBtn">На главную</button></div></div><div class="panel"><h2>Разбор ответов</h2><div id="review"></div></div></section>
 <section id="stats" class="hidden"><div class="panel"><h2>Моя статистика</h2><div class="statgrid" id="overall"></div><div id="topicStats"></div><div class="actions"><button class="secondary" id="back">На главную</button><button class="secondary" id="reset">Сбросить статистику</button></div></div></section></main><aside id="termPanel" class="termpanel" aria-live="polite"><div class="row"><b id="termTitle"></b><button type="button" id="termClose" class="secondary">✕</button></div><div id="termBody" class="kb"></div></aside><footer>Учебный тренажёр. Дополнительные теоретические пояснения отмечены в разборе ответов.</footer>
@@ -50,6 +63,16 @@ function init(){
  document.body.dataset.theme=savedTheme;
  $("themeToggle").textContent=savedTheme==="night"?"☀ Дневная тема":"☾ Ночная тема";
  $("themeToggle").onclick=()=>{const nextTheme=document.body.dataset.theme==="night"?"light":"night";document.body.dataset.theme=nextTheme;localStorage.setItem("meteoTrainerTheme",nextTheme);$("themeToggle").textContent=nextTheme==="night"?"☀ Дневная тема":"☾ Ночная тема"};
+ document.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>{
+  const course=b.dataset.course;
+  $("courseHome").classList.add("hidden");
+  if(course==="stats"){$("ocaPlaceholder").classList.add("hidden");$("home").classList.remove("hidden");}
+  else{$("home").classList.add("hidden");$("ocaPlaceholder").classList.remove("hidden");}
+ });
+ document.querySelectorAll(".backCourses").forEach(b=>b.onclick=()=>{
+  ["home","quiz","result","stats","ocaPlaceholder"].forEach(id=>$(id).classList.add("hidden"));
+  $("courseHome").classList.remove("hidden");window.scrollTo(0,0);
+ });
  function updateLearnCounts(){
   const ti=+$("topic").value||0,qs=T[ti][2];
   const th=qs.filter(q=>q[4]==="theory").length,pr=qs.filter(q=>q[4]==="practice").length;
@@ -125,9 +148,9 @@ function finish(){
  $("retry").disabled=!wrong.length;
  $("review").innerHTML=attempt.map((it,i)=>{let picked=answers[i],ok=picked!==undefined&&it.opts[picked].ok,correctOpt=it.opts.findIndex(o=>o.ok);return `<div class="question"><div class="${ok?"good":"bad"}">${ok?"Верно":"Ошибка или нет ответа"}</div><p><b>${i+1}. ${it.q[0]}</b></p><p class="small">Ваш ответ: ${picked===undefined?"Нет ответа":it.opts[picked].v}</p><p><b>Правильный ответ:</b> ${it.opts[correctOpt].v}</p><div class="feedback">${it.q[3]}</div></div>`}).join("");
 }
-function home(){closeTerm();$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.add("hidden");$("home").classList.remove("hidden")}
+function home(){closeTerm();$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.add("hidden");$("home").classList.remove("hidden");$("courseHome").classList.add("hidden");$("ocaPlaceholder").classList.add("hidden")}
 function showStats(){
- $("home").classList.add("hidden");$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.remove("hidden");
+ $("courseHome").classList.add("hidden");$("ocaPlaceholder").classList.add("hidden");$("home").classList.add("hidden");$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.remove("hidden");
  $("overall").innerHTML=`<div class="stat"><b>${stats.attempts}</b>Попыток</div><div class="stat"><b>${stats.answered}</b>Ответов</div><div class="stat"><b>${stats.correct}</b>Верных</div><div class="stat"><b>${stats.answered?Math.round(stats.correct/stats.answered*100):0}%</b>Точность</div><div class="stat"><b>${new Set(stats.wrong.map(w=>w.ti+"-"+w.qi)).size}</b>На повторение</div>`;
  $("topicStats").innerHTML="<h3>Точность по темам</h3>"+T.map((t,i)=>{let v=stats.byTopic[i]||{c:0,n:0};return `<div class="row"><span>${t[0]}</span><b>${v.n?Math.round(v.c/v.n*100):0}% (${v.c}/${v.n})</b></div>`}).join("")+"<h3>Последние попытки</h3>"+(stats.history.length?stats.history.map(h=>`<div class="row"><span>${h.date} · ${h.mode==="exam"?"Экзамен":h.mode==="errors"?"Ошибки":h.mode==="learning"?"Обучение":"Тема"}</span><b>${h.correct}/${h.total}</b></div>`).join(""):"<p class='small'>История пока пуста.</p>");
 }
@@ -352,5 +375,6 @@ document.addEventListener("click",e=>{
 },true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTerm()});
 
+$("courseHome").classList.remove("hidden");$("home").classList.add("hidden");
 init();
 </script></body></html>
