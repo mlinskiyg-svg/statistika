@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section id="moduleExam" class="hidden"><div class="panel"><button class="secondary backCourses">← К разделам</button><h2>Подготовка к модульному экзамену</h2><p>10 авторских тренировочных билетов. Карты схематические; задания не являются официальными.</p><label>Вариант <select id="modVariant"><option value="0">Вариант 1</option><option value="1">Вариант 2</option><option value="2">Вариант 3</option><option value="3">Вариант 4</option><option value="4">Вариант 5</option><option value="5">Вариант 6</option><option value="6">Вариант 7</option><option value="7">Вариант 8</option><option value="8">Вариант 9</option><option value="9">Вариант 10</option></select></label><label>Режим <select id="modMode"><option value="learn">Обучение</option><option value="exam">Экзамен</option></select></label><div class="actions"><button id="modStart">Начать вариант</button></div></div><div id="modTasks"></div></section><section id="ocaPlaceholder" class="hidden"><div class="panel"><button class="secondary backCourses" type="button">← К разделам</button><h2>Общая циркуляция в атмосфере</h2><p>Раздел создан. Сюда будут добавлены тематические блоки, вопросы для обучения и проверки, а также отдельная база знаний.</p><p class="small">Структура раздела подготовлена; содержимое ОЦА будет внесено следующим этапом.</p></div></section>
 <section id="home" class="hidden"><div class="panel course-back"><button class="secondary backCourses" type="button">← К разделам</button></div><div class="tabs"><button class="tabbtn active" data-tab="trainer" type="button">Тренажёр</button><button class="tabbtn" data-tab="kb" type="button">База знаний</button></div><div id="tabTrainer"><div class="panel"><h2>Выбери режим</h2><div class="grid"><button class="mode active" data-mode="topic">Тест по одной теме</button><button class="mode" data-mode="learning">Обучение по теме</button><button class="mode" data-mode="exam">Экзамен по всем темам</button></div><div id="pick" style="margin-top:14px"><label class="small" id="pickLabel">Выбери тему</label><select id="topic"></select><div id="learnBlockWrap" class="hidden" style="margin-top:12px"><label class="small">Блок вопросов в обучении</label><div class="lblocks"><button type="button" class="lblock active" data-lblock="all" id="lbAll">Все (теория + практика)</button><button type="button" class="lblock" data-lblock="theory" id="lbTheory">Теория</button><button type="button" class="lblock" data-lblock="practice" id="lbPractice">Практика</button></div></div></div><div class="actions"><button id="start">Начать</button><button class="secondary" id="statsBtn">Моя статистика</button></div><p class="small">Вопросы и варианты ответов перемешиваются. В режиме «Обучение» правильный ответ и пояснение показываются сразу после выбора.</p></div><div class="panel"><h2>Разделы дисциплины</h2><div id="topics" class="grid"></div></div></div><div id="tabKB" class="hidden"></div></section>
 <section id="quiz" class="hidden"><div class="panel"><div class="row"><span id="quizTitle"></span><span id="counter"></span></div><div class="progress"><div id="bar"></div></div><p class="small" id="topicName"></p></div><div id="questionHost"></div><div class="actions"><button class="secondary" id="prev">Назад</button><button id="next">Ответить и продолжить</button><button class="secondary" id="finish">Завершить</button></div></section>
-<section id="result" class="hidden"><div class="panel"><h2>Результат попытки</h2><div class="statgrid" id="resultStats"></div><div id="byTopic"></div><div class="actions"><button id="nextTopic" class="hidden">К следующей теме →</button><button class="secondary" id="homeBtn">На главную</button></div></div><div class="panel"><h2>Разбор ответов</h2><div id="review"></div></div></section>
+<section id="result" class="hidden"><div class="panel"><h2>Результат попытки</h2><div class="statgrid" id="resultStats"></div><div id="byTopic"></div><div class="actions"><button id="retryMistakes" class="hidden" type="button">Работа над ошибками</button><button id="nextTopic" class="hidden">К следующей теме →</button><button class="secondary" id="homeBtn">На главную</button></div></div><div class="panel"><h2>Разбор ответов</h2><div id="review"></div></div></section>
 <section id="stats" class="hidden"><div class="panel"><h2>Моя статистика</h2><div class="statgrid" id="overall"></div><div id="topicStats"></div><div class="actions"><button class="secondary" id="back">На главную</button><button class="secondary" id="reset">Сбросить статистику</button></div></div></section></main><aside id="termPanel" class="termpanel" aria-live="polite"><div class="row"><b id="termTitle"></b><button type="button" id="termClose" aria-label="Закрыть" class="secondary">✕</button></div><div id="termBody" class="kb"></div></aside><footer>Учебный тренажёр. Дополнительные теоретические пояснения отмечены в разборе ответов.</footer>
 <script src="theory/oca.js"></script>
 <script src="theory/space-1.js"></script>
@@ -289,7 +289,7 @@ const DYN_GL = DYN_TERMS.map(([id, title, pattern, ...rest]) =>
 let T=STATS_T;
 const $=id=>document.getElementById(id);
 const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
-let mode="topic",learnBlock="all",attempt=[],idx=0,answers={};
+let mode="topic",learnBlock="all",attempt=[],idx=0,answers={},retrying=false;
 let activeCourse="stats";
 const blankStats=()=>({attempts:0,answered:0,correct:0,byTopic:{},history:[]});
 function loadStats(course){const key="meteoTrainerStats_"+course;let raw=localStorage.getItem(key);if(!raw&&course==="stats")raw=localStorage.getItem("meteoTrainerStats");try{const {wrong, ...saved}=raw?JSON.parse(raw):{};return {...blankStats(),...saved}}catch(e){return blankStats()}}
@@ -298,7 +298,7 @@ function persist(){localStorage.setItem("meteoTrainerStats_"+activeCourse,JSON.s
 function activateCourse(course){
  closeTerm();activeCourse=course;T=course==="dyn"?DYN_T:course==="syn"?SYN_T:course==="space"?SPACE_T:course==="oca"?OCA_T:STATS_T;K=course==="dyn"?DYN_K:course==="syn"?SYN_K:course==="space"?SPACE_K:course==="oca"?OCA_K:STATS_K;GL=course==="dyn"?DYN_GL:course==="syn"?SYN_GL:course==="space"?SPACE_GL:course==="oca"?OCA_GL:STATS_GL;
  GL.forEach(g=>{if(!(g[2] instanceof RegExp))g[2]=new RegExp(g[2].source,"i")});GLK=Object.fromEntries(GL.map(g=>[g[0],g]));stats=loadStats(course);
- mode="topic";learnBlock="all";document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode==="topic"));
+ mode="topic";learnBlock="all";retrying=false;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x.dataset.mode==="topic"));
  document.querySelectorAll(".lblock").forEach(x=>x.classList.toggle("active",x.dataset.lblock==="all"));
  $("pick").classList.remove("hidden");$("learnBlockWrap").classList.add("hidden");$("pickLabel").textContent="Выбери тему";
  $("topic").innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");$("topic").value="0";
@@ -350,6 +350,7 @@ function init(){
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));const needsTopic=mode==="topic"||mode==="learning";$("pick").classList.toggle("hidden",!needsTopic);$("learnBlockWrap").classList.toggle("hidden",mode!=="learning");$("pickLabel").textContent=mode==="learning"?"Выбери тему для обучения":"Выбери тему для теста";if(mode==="learning")updateLearnCounts()});
  updateLearnCounts();
  $("start").onclick=start;$("statsBtn").onclick=showStats;$("prev").onclick=()=>{idx=Math.max(0,idx-1);render()};$("next").onclick=next;$("finish").onclick=finish;$("homeBtn").onclick=home;$("back").onclick=home;
+ $("retryMistakes").onclick=retryMistakes;
  $("nextTopic").onclick=()=>{
   const ti=attempt[0].ti+1;
   if(mode!=="learning"||ti>=T.length)return;
@@ -374,6 +375,7 @@ function build(){
  return a;
 }
 function start(){
+ retrying=false;
  closeTerm();
  if(mode==="learning")$("topic").onchange();
  attempt=build();
@@ -381,6 +383,17 @@ function start(){
  window.scrollTo(0,0);
  idx=0;answers={};$("home").classList.add("hidden");$("stats").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");
  const lbLabel=learnBlock==="theory"?" · Теория":learnBlock==="practice"?" · Практика":"";$("quizTitle").textContent=mode==="exam"?"Экзамен":mode==="learning"?"Обучение"+lbLabel+" · "+T[attempt[0].ti][0]:T[attempt[0].ti][0];render();
+}
+function retryMistakes(){
+ if(mode!=="learning"||$("result").classList.contains("hidden"))return;
+ const missed=attempt.filter((it,i)=>answers[i]===undefined||!it.opts[answers[i]].ok);
+ if(!missed.length)return;
+ closeTerm();retrying=true;
+ attempt=shuffle(missed.map(({ti,qi,q})=>({ti,qi,q})));
+ idx=0;answers={};
+ $("home").classList.add("hidden");$("stats").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");
+ $("quizTitle").textContent="Работа над ошибками · "+T[attempt[0].ti][0];
+ window.scrollTo(0,0);render();
 }
 function render(){
  let it=attempt[idx],q=it.q;if(!it.opts)it.opts=shuffle(q[1].map((v,i)=>({v,ok:i===q[2]})));
@@ -405,21 +418,27 @@ function render(){
 }
 function next(){if(answers[idx]===undefined&&!confirm("Ответ не выбран. Перейти дальше без ответа?"))return;if(idx<attempt.length-1){idx++;render()}else finish()}
 function finish(){
+ if($("quiz").classList.contains("hidden")||!attempt.length)return;
  closeTerm();window.scrollTo(0,0);
   attempt.forEach(it=>{if(!it.opts)it.opts=shuffle(it.q[1].map((v,i)=>({v,ok:i===it.q[2]})));});
   let by={},correct=0;
  attempt.forEach((it,i)=>{let ok=answers[i]!==undefined&&it.opts[answers[i]].ok;if(ok)correct++;if(!by[it.ti])by[it.ti]={c:0,n:0};by[it.ti].n++;if(ok)by[it.ti].c++});
+ if(!retrying){
  stats.attempts++;stats.answered+=attempt.length;stats.correct+=correct;
  Object.entries(by).forEach(([ti,v])=>{if(!stats.byTopic[ti])stats.byTopic[ti]={c:0,n:0};stats.byTopic[ti].c+=v.c;stats.byTopic[ti].n+=v.n});
 
  stats.history.unshift({date:new Date().toLocaleString("ru-RU"),correct,total:attempt.length,mode});stats.history=stats.history.slice(0,20);persist();
+ }
  $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
  $("resultStats").innerHTML=`<div class="stat"><b>${correct}/${attempt.length}</b>Верных ответов</div><div class="stat"><b>${Math.round(correct/attempt.length*100)}%</b>Результат</div><div class="stat"><b>${attempt.length-correct}</b>Ошибок / пропусков</div>`;
  $("byTopic").innerHTML="<h3>По темам</h3>"+Object.entries(by).map(([ti,v])=>`<div class="row"><span>${T[+ti][0]}</span><b>${v.c}/${v.n}</b></div>`).join("");
+ const remaining=attempt.length-correct;
+ $("retryMistakes").classList.toggle("hidden",mode!=="learning"||remaining===0);
+ $("retryMistakes").textContent=`Работа над ошибками (${remaining})`;
  $("nextTopic").classList.toggle("hidden",mode!=="learning"||attempt[0].ti+1>=T.length);
  $("review").innerHTML=attempt.map((it,i)=>{let picked=answers[i],ok=picked!==undefined&&it.opts[picked].ok,correctOpt=it.opts.findIndex(o=>o.ok);return `<div class="question"><div class="${ok?"good":"bad"}">${ok?"Верно":"Ошибка или нет ответа"}</div><p><b>${i+1}. ${it.q[0]}</b></p><p class="small">Ваш ответ: ${picked===undefined?"Нет ответа":it.opts[picked].v}</p><p><b>Правильный ответ:</b> ${it.opts[correctOpt].v}</p><div class="feedback">${it.q[3]}</div></div>`}).join("");
 }
-function home(){closeTerm();showTab("trainer");window.scrollTo(0,0);$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.add("hidden");$("home").classList.remove("hidden");$("courseHome").classList.add("hidden");$("ocaPlaceholder").classList.add("hidden")}
+function home(){retrying=false;closeTerm();showTab("trainer");window.scrollTo(0,0);$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.add("hidden");$("home").classList.remove("hidden");$("courseHome").classList.add("hidden");$("ocaPlaceholder").classList.add("hidden")}
 function showStats(){
  $("courseHome").classList.add("hidden");$("ocaPlaceholder").classList.add("hidden");$("home").classList.add("hidden");$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("stats").classList.remove("hidden");
  $("overall").innerHTML=`<div class="stat"><b>${stats.attempts}</b>Попыток</div><div class="stat"><b>${stats.answered}</b>Ответов</div><div class="stat"><b>${stats.correct}</b>Верных</div><div class="stat"><b>${stats.answered?Math.round(stats.correct/stats.answered*100):0}%</b>Точность</div>`;
